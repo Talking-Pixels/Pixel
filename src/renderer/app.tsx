@@ -1,21 +1,21 @@
 // Pixel's screens: signing in, then the places along the bottom dock (the same dock and look as Talking Pixels
-// Studio): Lumi (only for you), Personality, Teaching, Support desk, Watching, Settings.
+// Studio): your own assistant (only for you; it takes your Pixel nickname), Personality, Teaching, Support desk, Watching, Settings.
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Eye, Lightbulb, GraduationCap, LifeBuoy, LogIn, Settings as Cog, Sparkles, Lock, Minus, Square, X } from "lucide-react";
 import type { AccountState } from "../shared/types.ts";
-import type { Me } from "../shared/api.ts";
+import type { MasterSettings, Me } from "../shared/api.ts";
 import { bridge, Button, FocusRing, PinKeeper, PixelFace, problemWords } from "./ui.tsx";
 import { Personality } from "./personality.tsx";
 import { Teaching } from "./teaching.tsx";
 import { Support } from "./support.tsx";
 import { Watching } from "./watching.tsx";
 import { Settings } from "./settings.tsx";
-import { Master } from "./master.tsx";
+import { capital, Master } from "./master.tsx";
 
 type Place = "master" | "personality" | "teaching" | "support" | "watching" | "settings";
 const PLACES: { id: Place; label: string; icon: typeof Eye; ownerOnly?: boolean }[] = [
-  { id: "master", label: "Lumi", icon: Lightbulb, ownerOnly: true },
+  { id: "master", label: "Your assistant", icon: Lightbulb, ownerOnly: true },
   { id: "personality", label: "Personality", icon: Sparkles },
   { id: "teaching", label: "Teaching", icon: GraduationCap },
   { id: "support", label: "Support desk", icon: LifeBuoy },
@@ -96,6 +96,12 @@ function Desk() {
   useEffect(() => {
     void bridge().call<Me>("GET", "me").then((r) => (r.ok ? setMe(r.data) : setProblem(problemWords(r.problem))));
   }, []);
+  // Your own assistant's name: your Pixel nickname from Settings, or "your assistant" (the user, 5 Dec).
+  const [assistant, setAssistant] = useState("your assistant");
+  useEffect(() => {
+    if (!me?.owner) return;
+    void bridge().call<MasterSettings>("GET", "master/settings").then((r) => { if (r.ok && r.data.name) setAssistant(r.data.name); });
+  }, [me?.owner]);
   useEffect(() => {
     const tick = () => void bridge().pinKept().then(setPinKept);
     tick();
@@ -103,7 +109,7 @@ function Desk() {
     return () => clearInterval(timer);
   }, [route]);
   const go = (place: Place, sub = "") => { location.hash = sub ? `${place}/${sub}` : place; };
-  // You open on Lumi; staff open on Personality and never see Lumi.
+  // You open on your assistant; staff open on Personality and never see it.
   const place: Place = route.place && !(route.place === "master" && !me?.owner) ? route.place : me?.owner ? "master" : "personality";
   const sub = (s: string) => go(place, s);
 
@@ -115,7 +121,7 @@ function Desk() {
         <main className="tps-main phd-main">
           {problem ? <div className="tps-glass phd-panel" role="alert"><p className="phd-problem">{problem}</p><Button quiet onClick={() => void bridge().signOut()}>Sign out</Button></div>
             : !me ? <p className="phd-empty">Loading…</p>
-            : place === "master" ? <Master sub={route.sub} onSub={sub} />
+            : place === "master" ? <Master sub={route.sub} onSub={sub} name={assistant} />
             : place === "personality" ? <Personality sub={route.sub} onSub={sub} />
             : place === "teaching" ? <Teaching sub={route.sub} onSub={sub} />
             : place === "support" ? <Support />
@@ -125,7 +131,7 @@ function Desk() {
         <nav aria-label="Places" className="tps-dock" data-kind="dock">
           {PLACES.filter((p) => !p.ownerOnly || me?.owner).map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" aria-current={place === id ? "page" : undefined} className="tps-dock-item tps-f" onClick={() => go(id)}>
-              <Icon aria-hidden="true" /><span>{label}</span><FocusRing />
+              <Icon aria-hidden="true" /><span>{id === "master" ? capital(assistant) : label}</span><FocusRing />
             </button>
           ))}
         </nav>

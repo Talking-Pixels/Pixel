@@ -2,16 +2,16 @@
 
 Pixel is Pixel Helper's own program: the place where you shape and teach Pixel Helper, the game dev assistant inside
 every Talking Pixels tool and the website. People meet it as "Pixel" (or the name they give it). In your words, it is
-there "to be a users personal and customizable game dev assistant". It is also home to Lumi, your own
+there "to be a users personal and customizable game dev assistant". It is also home to Master Pixel Helper, your own
 assistant for running Talking Pixels.
 
-Only you and the staff you allow can use it; Lumi is yours alone. Everyone else meets Pixel as the small
+Only you and the staff you allow can use it; your assistant is yours alone. Everyone else meets Pixel as the small
 helper panel in each tool. Everything Pixel Helper knows (its manuals, lessons, AI key and spending) stays on the
 Platform server; this program only reads and changes it.
 
 ## What it does
 
-- **Lumi** (only you, D45; first called Master Pixel Helper). **Today** shows the site in plain words from its own numbers (up or
+- **Your assistant** (Master Pixel Helper; only you, D45). On screen it takes your own nickname for Pixel from Settings (yours is Lumi), or "your assistant" without one. **Today** shows the site in plain words from its own numbers (up or
   down, version, email, backups, sign-ups, errors, Forums, support questions, reports, Pixel Helper's use and spending)
   and the Studio Ledger read on this PC (work going on, questions for you, newest decisions; read only). You can ask it
   anything or have it write today's summary; those answers come from Talking Pixels AI on its own monthly budget.
@@ -32,7 +32,7 @@ Platform server; this program only reads and changes it.
 - **Settings**: your sign-in and PIN, and (for you only) which staff may use the program.
 
 Every change asks for your sign-in PIN. The program keeps it for five minutes, in memory only; **Lock** forgets it at
-once. The test bench, asking Lumi and having it suggest something change nothing, so they need no PIN.
+once. The test bench, asking your assistant and having it suggest something change nothing, so they need no PIN.
 
 ## How it connects
 

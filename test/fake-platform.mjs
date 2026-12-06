@@ -210,7 +210,7 @@ export async function startFakePlatform({ owner = true } = {}) {
       if (what === "notes" && !which && req.method === "DELETE") { notes = []; return json(res, 200, { notes }); }
       if (what === "notes" && which && req.method === "PATCH") { notes = notes.map((n) => (n.id === which ? { ...n, note: body.note, updatedAt: new Date().toISOString() } : n)); return json(res, 200, { notes }); }
       if (what === "notes" && which && req.method === "DELETE") { notes = notes.filter((n) => n.id !== which); return json(res, 200, { notes }); }
-      if (what === "settings" && req.method === "GET") return json(res, 200, { settings: { monthlyCapDollars: masterCap }, spentMonthDollars: 3.12, ready: true, changeIn: "talking-pixels-studio" });
+      if (what === "settings" && req.method === "GET") return json(res, 200, { settings: { monthlyCapDollars: masterCap }, spentMonthDollars: 3.12, ready: true, changeIn: "talking-pixels-studio", name: "Lumi", nickname: "Lumi" });
       return json(res, 404, { error: "not_found" });
     }
     if (head === "me") return json(res, 200, { id: "u0", name: "Ada", role: owner ? "owner" : "staff", owner, pinSet: true });
