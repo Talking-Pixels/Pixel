@@ -150,7 +150,8 @@ export type MasterIssue = {
   decidedAt: string | null;
 };
 export type MasterNote = { id: string; note: string; updatedAt: string };
-export type MasterSettings = { settings: { monthlyCapDollars: number }; spentMonthDollars: number; ready: boolean };
+/** Read only here: the budget is changed in Talking Pixels Studio's admin area (D45). */
+export type MasterSettings = { settings: { monthlyCapDollars: number }; spentMonthDollars: number; ready: boolean; changeIn?: "talking-pixels-studio" };
 
 /** The Studio Ledger as the program read it on this PC (src/main/ledger.ts). Read only. */
 export type Ledger = {

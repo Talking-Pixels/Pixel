@@ -302,7 +302,7 @@ function Notes() {
         {problem ? <p className="phd-problem" role="alert">{problem}</p> : null}
         <div className="phd-row-end"><Button disabled={!adding.trim()} onClick={() => void change("POST", "master/notes", { note: adding.trim() }).then((ok) => { if (ok) setAdding(""); })}>Remember this</Button></div>
       </Panel>
-      <Budget settings={settings.data} problem={settings.problem} onSaved={settings.set} onRetry={settings.reload} />
+      <Budget settings={settings.data} problem={settings.problem} onRetry={settings.reload} />
     </div>
   );
 }
@@ -321,27 +321,15 @@ function NoteRow({ note, onSave, onRemove }: { note: MasterNote; onSave: (text: 
   );
 }
 
-function Budget({ settings, problem, onSaved, onRetry }: { settings?: MasterSettings; problem?: string; onSaved: (s: MasterSettings) => void; onRetry: () => void }) {
-  const [cap, setCap] = useState<string | null>(null);
-  const [saveProblem, setSaveProblem] = useState<string | null>(null);
-  const ask = usePin();
+/** Shown, not changed: you set the budget in Talking Pixels Studio's admin area, beside every other money limit (D45). */
+function Budget({ settings, problem, onRetry }: { settings?: MasterSettings; problem?: string; onRetry: () => void }) {
   if (!settings) return <Loading problem={problem} onRetry={onRetry} />;
-  const value = cap ?? String(settings.settings.monthlyCapDollars);
-  const number = Number(value);
-  const save = async () => {
-    setSaveProblem(null);
-    const r = await ask((pin) => bridge().call<MasterSettings>("PATCH", "master/settings", { settings: { monthlyCapDollars: number } }, pin));
-    if (r.ok) { onSaved(r.data as MasterSettings); setCap(null); } else if (r.problem.error !== "pin_required") setSaveProblem(problemWords(r.problem));
-  };
+  const cap = settings.settings.monthlyCapDollars;
   return (
     <Panel title="Its own budget" note="Master Pixel Helper always uses Talking Pixels AI, paid from this monthly budget. It's kept apart from everyone else's Pixel Helper limits. When it's used up, it stops and says so.">
-      <Bar label="This month" spent={settings.spentMonthDollars} cap={settings.settings.monthlyCapDollars} />
+      <Bar label="This month" spent={settings.spentMonthDollars} cap={cap} />
       {!settings.ready ? <p className="phd-problem">The AI key isn't set on the server, so it can't answer yet.</p> : null}
-      <Field label="Monthly budget in dollars">
-        <input type="number" min={0} max={500} step={1} value={value} onChange={(e) => setCap(e.target.value)} />
-      </Field>
-      {saveProblem ? <p className="phd-problem" role="alert">{saveProblem}</p> : null}
-      <div className="phd-row-end"><Button disabled={cap === null || !Number.isFinite(number) || number < 0 || number > 500} onClick={() => void save()}>Save the budget</Button></div>
+      <p>To change the budget, open Talking Pixels Studio, then its admin area, then Pixel Helper. Only you can see it there.</p>
     </Panel>
   );
 }

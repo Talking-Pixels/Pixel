@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { Session } from "../src/main/session.ts";
 import { ledgerDigest, parseLedger, readLedger, tableRows } from "../src/main/ledger.ts";
-import { needsPin, routeOf } from "../src/shared/types.ts";
+import { needsPin, routeOf, ROUTES } from "../src/shared/types.ts";
 import { PIN, startFakePlatform } from "./fake-platform.mjs";
 
 function session(origin: string) {
@@ -32,7 +32,7 @@ test("Master's routes are known, and only asking and drafting go without a PIN",
   assert.equal(needsPin("POST", "bench"), false);
   assert.equal(needsPin("POST", "master/issues/i1"), true, "approving or dismissing an issue needs the PIN");
   assert.equal(needsPin("DELETE", "master/notes"), true, "wiping the notes needs the PIN");
-  assert.equal(needsPin("PATCH", "master/settings"), true);
+  assert.deepEqual(ROUTES["master/settings"], ["GET"], "the budget is only shown here: it is changed in Talking Pixels Studio");
 });
 
 test("an issue is approved only with the PIN, only that one, and a drafted suggestion acts on nothing", async () => {

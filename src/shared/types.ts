@@ -29,7 +29,7 @@ export const ROUTES: Record<string, readonly ("GET" | "POST" | "PATCH" | "DELETE
   "master/ask": ["POST"],
   "master/notes": ["GET", "POST", "DELETE"],
   "master/notes/:id": ["PATCH", "DELETE"],
-  "master/settings": ["GET", "PATCH"],
+  "master/settings": ["GET"],
 };
 
 /** Calls that change nothing, so they need no PIN: the test bench, asking Master, and drafting a suggestion. */
