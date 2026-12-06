@@ -62,7 +62,7 @@ export function Personality({ sub, onSub }: { sub: string; onSub: (s: string) =>
 /** What someone sees the first time they open the helper on the website, with your defaults. */
 function Preview({ defaults }: { defaults: HelperDefaults }) {
   const now = new Date();
-  const helper = defaults.name.trim() || "Pixel Helper";
+  const helper = defaults.name.trim() || "Pixel";
   const picked = pickGreeting(defaults, { tool: "website", firstTime: true, now });
   return (
     <div className="phd-preview tps-glass" aria-label="Preview">
@@ -77,8 +77,8 @@ type Edit = { draft: HelperDefaults; change: (patch: Partial<HelperDefaults>) =>
 function Look({ draft, change }: Edit) {
   return (
     <div className="phd-grid">
-      <Panel title="Name" note="The default nickname. People can give theirs another name. Empty means Pixel Helper.">
-        <Field label="Default name"><input value={draft.name} maxLength={24} placeholder="Pixel Helper" onChange={(e) => change({ name: e.target.value })} /></Field>
+      <Panel title="Name" note="The default nickname. People can give theirs another name. Empty means Pixel.">
+        <Field label="Default name"><input value={draft.name} maxLength={24} placeholder="Pixel" onChange={(e) => change({ name: e.target.value })} /></Field>
       </Panel>
       <Panel title="Face" note="The face people start with.">
         <div className="phd-faces" role="radiogroup" aria-label="Face">
@@ -116,7 +116,7 @@ function Greetings({ draft, change }: Edit) {
   const [tool, setTool] = useState<ToolId>("realmbuilder");
   const [firstTime, setFirstTime] = useState(false);
   const now = new Date();
-  const helper = draft.name.trim() || "Pixel Helper";
+  const helper = draft.name.trim() || "Pixel";
   const picked = pickGreeting(draft, { tool, firstTime, now });
   const season = (s: Seasonal, patch: Partial<Seasonal>) => set({ seasonal: g.seasonal.map((x) => (x.id === s.id ? { ...x, ...patch } : x)) });
   return (

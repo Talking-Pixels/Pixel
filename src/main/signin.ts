@@ -32,7 +32,7 @@ export interface AppClient { clientId: string; scopes: string; resourcePath: str
 /** This program's own client. helper_desk is its own sign-in permission: the Platform grants it only to the owner
  *  and staff, checks it again at every refresh, never gives it by sign-in code, and every route checks the role and
  *  the allow list again on each call. The id is neutral so the program can be renamed without breaking sign-in. */
-export const HELPER_DESK_CLIENT: AppClient = { clientId: "talking-pixels-helper-desk", scopes: "openid profile offline_access helper_desk", resourcePath: "/api/helper-desk", appName: "" };
+export const HELPER_DESK_CLIENT: AppClient = { clientId: "talking-pixels-pixel", scopes: "openid profile offline_access helper_desk", resourcePath: "/api/helper-desk", appName: "" };
 
 /** The Platform address, checked: https anywhere, plain http only on this computer. */
 export function platformOrigin(raw: string | undefined): string {

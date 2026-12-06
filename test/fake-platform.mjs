@@ -1,11 +1,11 @@
 // A stand-in for the Platform, for tests and pictures only. It follows the Platform's docs/pixel-helper-desk.md:
-// one public client (talking-pixels-helper-desk), PKCE, loopback redirects, rotating refresh tokens, revocation,
+// one public client (talking-pixels-pixel), PKCE, loopback redirects, rotating refresh tokens, revocation,
 // and the /api/helper-desk routes for the right scope, with a PIN on every change. Sample data only.
 // It listens on 127.0.0.1.
 import crypto from "node:crypto";
 import http from "node:http";
 
-export const CLIENT = "talking-pixels-helper-desk";
+export const CLIENT = "talking-pixels-pixel";
 export const SCOPES = "openid profile offline_access helper_desk";
 export const PIN = "2468";
 
@@ -13,7 +13,7 @@ const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
 
 export function sampleDefaults() {
   return {
-    name: "", face: "bot", colour: "blue",
+    name: "Pixel", face: "bot", colour: "blue",
     greetings: {
       firstTime: "Hi {name}! I'm {helper}. Ask me anything about making your game in {tool}.",
       returning: "Good {timeofday}, {name}. Want to pick up where you left off?",
@@ -37,7 +37,7 @@ export function sampleLessons() {
     { ...base, id: "l2", tool: "2dforge", question: "Can I export a sprite sheet as separate frames?", answer: "Yes. In Export, choose Frames instead of Sheet. Each frame is saved as its own PNG, numbered in order.", source: "own", sourceNote: "", status: "waiting", createdAt: ago(180), history: [{ what: "added", by: "Ada", at: ago(180) }] },
     { ...base, id: "l3", tool: "all", question: "Where do I find my Sparks?", answer: "Your Sparks are at the top of your Creator Dashboard. Press them to see how you earned each one.", source: "own", sourceNote: "", status: "approved", decidedBy: "Ada", decidedAt: ago(2000), createdAt: ago(2100), history: [{ what: "approved", by: "Ada", at: ago(2000) }, { what: "added", by: "Ada", at: ago(2100) }] },
     { ...base, id: "l4", tool: "realmhost", question: "Why can't players join my server?", answer: "Check the server shows Running, then that its join code matches the one your players typed. If it still fails, restart the server from its card.", source: "forum", sourceNote: "Thread: \"Players stuck on Connecting\"", status: "approved", decidedBy: "Kai", decidedAt: ago(5000), createdAt: ago(5200), history: [{ what: "approved", by: "Kai", at: ago(5000) }, { what: "added", by: null, at: ago(5200) }] },
-    { ...base, id: "p1", tool: "all", question: "How do I publish my game?", answer: "Open your game in the Creator Dashboard and press Publish. Pixel Helper will check the cover, the description and the build first, and tell you anything missing.", source: "own", sourceNote: "Pinned by you", status: "approved", pinned: true, decidedBy: "Ada", decidedAt: ago(9000), createdAt: ago(9000), history: [{ what: "pinned", by: "Ada", at: ago(9000) }] },
+    { ...base, id: "p1", tool: "all", question: "How do I publish my game?", answer: "Open your game in the Creator Dashboard and press Publish. Pixel will check the cover, the description and the build first, and tell you anything missing.", source: "own", sourceNote: "Pinned by you", status: "approved", pinned: true, decidedBy: "Ada", decidedAt: ago(9000), createdAt: ago(9000), history: [{ what: "pinned", by: "Ada", at: ago(9000) }] },
   ];
 }
 
@@ -68,12 +68,60 @@ export function sampleWatch() {
   };
 }
 
+const ACTIONS = {
+  support: [
+    { id: "reply_support", label: "Send this reply", ready: true, toSomeone: true },
+    { id: "close_support", label: "Close it without a reply", ready: true, toSomeone: false },
+    { id: "note_only", label: "Just keep a note", ready: true, toSomeone: false },
+  ],
+  report: [
+    { id: "resolve_report", label: "Mark the report dealt with", ready: false, toSomeone: false },
+    { id: "hide_content", label: "Hide what was reported", ready: false, toSomeone: false },
+    { id: "note_only", label: "Just keep a note", ready: true, toSomeone: false },
+  ],
+  site: [{ id: "note_only", label: "Just keep a note", ready: true, toSomeone: false }],
+};
+
+export function sampleIssues() {
+  const found = (at) => [{ what: "found", at }];
+  return [
+    { id: "i1", source: "support", title: "Priya asked for a person", detail: "Is there a way to share a palette between two projects?", status: "waiting", result: null, suggestion: null, actions: ACTIONS.support, history: found(ago(1020)), createdAt: ago(1020), decidedAt: null },
+    { id: "i2", source: "report", title: "A post was reported: spam", detail: "\"Buy cheap followers here\", posted in Showcase, 3 links.", status: "waiting", result: null, suggestion: { action: "hide_content", text: "Looks like spam: three links to the same outside shop." }, actions: ACTIONS.report, history: found(ago(300)), createdAt: ago(300), decidedAt: null },
+    { id: "i3", source: "site", title: "The nightly backup is late", detail: "The newest backup is from 2 Dec, 03:10.", status: "waiting", result: null, suggestion: null, actions: ACTIONS.site, history: found(ago(90)), createdAt: ago(90), decidedAt: null },
+    { id: "i4", source: "support", title: "Theo asked for a person", detail: "How long does it take for my game to show up in the store after I press Publish?", status: "done", result: "Reply sent.", suggestion: { action: "reply_support", text: "Usually within a minute." }, actions: ACTIONS.support, history: found(ago(2000)), createdAt: ago(2000), decidedAt: ago(1900) },
+  ];
+}
+
+export function sampleNotes() {
+  return [
+    { id: "m1", note: "Answer support questions in a warm, short way, and sign off as Talking Pixels.", updatedAt: ago(4000) },
+    { id: "m2", note: "Real-money selling stays off until you say so. Don't suggest prices.", updatedAt: ago(9000) },
+    { id: "m3", note: "You read the summary in the morning; put anything waiting on you first.", updatedAt: ago(12000) },
+  ];
+}
+
+export function sampleSummary(issuesWaiting) {
+  const facts = {
+    site: { up: true, db: "up", email: "up", version: "0.164.0", commit: "4b9c1e2", backups: "late" },
+    signUps: { today: 6, week: 41 },
+    errors: { today: 3, week: 22, top: [{ source: "upload", count: 2 }, { source: "forms", count: 1 }] },
+    support: { open: 1, oldestHours: 17 },
+    reports: { open: 1 },
+    forums: { topicsToday: 4, repliesToday: 19, unansweredQuestions: 2 },
+    helper: { mode: "on", questionsToday: 142, aiAnswersToday: 38, spendTodayDollars: 1.84, spendMonthDollars: 31.4, monthlyCapDollars: 180 },
+    master: { spendMonthDollars: 3.12, monthlyCapDollars: 20 },
+    waiting: { issues: issuesWaiting, lessons: 2 },
+  };
+  return { facts, lines: ["The site is up on version 0.164.0.", "The newest nightly backup is more than a day and a half old.", "6 sign-ups today, 41 this week."], at: new Date().toISOString() };
+}
+
 export async function startFakePlatform({ owner = true } = {}) {
   const codes = new Map(), refresh = new Map(), access = new Map();
   let defaults = sampleDefaults(), version = new Date().toISOString();
   let lessons = sampleLessons(), support = sampleSupport();
   let staff = [{ id: "u9", username: "kai", name: "Kai", role: "staff", allowed: true }, { id: "u8", username: "noor", name: "Noor", role: "staff", allowed: false }];
   const state = { requests: [], revoked: 0, changes: [] };
+  let issues = sampleIssues(), notes = sampleNotes(), masterCap = 20;
   let origin = "";
   const issue = () => {
     const a = "access-" + crypto.randomBytes(12).toString("hex"), r = "refresh-" + crypto.randomBytes(12).toString("hex");
@@ -120,13 +168,52 @@ export async function startFakePlatform({ owner = true } = {}) {
     if (!access.has(token) || access.get(token) < Date.now()) return json(res, 401, { error: "unauthorized" });
     const path = u.pathname.slice("/api/helper-desk/".length);
     const body = req.method === "GET" ? {} : JSON.parse((await read(req)) || "{}");
-    const change = req.method !== "GET" && path !== "bench";
+    const change = req.method !== "GET" && path !== "bench" && path !== "master/ask" && !/^master\/issues\/[^/]+\/suggest$/.test(path);
     if (change) {
       if (!body.pin) return json(res, 403, { error: "pin_required", message: "Type your PIN to make this change." });
       if (body.pin !== PIN) return json(res, 403, { error: "pin_wrong", message: "That PIN isn't right." });
       state.changes.push(`${req.method} ${path}`);
     }
     const [head, id] = path.split("/");
+    if (head === "master") {
+      if (!owner) return json(res, 403, { error: "owner_only" });
+      const [, what, which, extra] = path.split("/");
+      if (what === "summary") return json(res, 200, sampleSummary(issues.filter((i) => i.status === "waiting").length));
+      if (what === "issues" && !which) return json(res, 200, { issues: issues.filter((i) => (u.searchParams.get("status") === "done" ? i.status !== "waiting" : i.status === "waiting")) });
+      const found = which ? issues.find((i) => i.id === which) : null;
+      if (what === "issues" && !found) return json(res, 404, { error: "not_found" });
+      if (what === "issues" && found.status !== "waiting") return json(res, 409, { error: "not_now", message: "This issue is already settled." });
+      if (what === "issues" && extra === "suggest") {
+        found.suggestion = found.source === "support"
+          ? { action: "reply_support", text: "Hi! Thanks for asking. Sorry for the wait. In 2DForge, open Palettes, press Save as shared, then pick it from Shared palettes in your other project." }
+          : { action: "note_only", text: "Worth a look today." };
+        return json(res, 200, { ok: true, suggestion: found.suggestion, spentDollars: 0.0031 });
+      }
+      if (what === "issues" && body.action === "dismiss") { Object.assign(found, { status: "dismissed", result: body.note || "Dismissed.", decidedAt: new Date().toISOString() }); return json(res, 200, { ok: true }); }
+      if (what === "issues" && body.action === "approve") {
+        const action = found.actions.find((a) => a.id === body.do);
+        if (!action) return json(res, 400, { error: "invalid_request" });
+        if (!action.ready) return json(res, 409, { error: "not_ready", message: "This action comes once its admin route is ready. Do it in the admin area for now." });
+        const result = body.do === "reply_support" ? "Reply sent." : body.do === "close_support" ? "Closed without a reply." : "Noted.";
+        Object.assign(found, { status: "done", result, decidedAt: new Date().toISOString() });
+        state.approved = [...(state.approved ?? []), `${found.id}:${body.do}`];
+        return json(res, 200, { ok: true, result });
+      }
+      if (what === "ask") {
+        const answer = body.summary
+          ? "Good morning. The site is up on 0.164.0 and quiet: 6 sign-ups today, no failed jobs. Two things wait on you: Priya's question about shared palettes (17 hours old) and one report about a forum post. Pixel Helper has spent $1.84 of today's $6.00."
+          : "This week 41 people signed up, 9 more than last week. Most came on Tuesday, the day the RealmBuilder update went out.";
+        return json(res, 200, { answer, spentDollars: 0.0042 });
+      }
+      if (what === "notes" && !which && req.method === "GET") return json(res, 200, { notes });
+      if (what === "notes" && !which && req.method === "POST") { notes = [{ id: "m" + notes.length, note: body.note, updatedAt: new Date().toISOString() }, ...notes]; return json(res, 200, { notes }); }
+      if (what === "notes" && !which && req.method === "DELETE") { notes = []; return json(res, 200, { notes }); }
+      if (what === "notes" && which && req.method === "PATCH") { notes = notes.map((n) => (n.id === which ? { ...n, note: body.note, updatedAt: new Date().toISOString() } : n)); return json(res, 200, { notes }); }
+      if (what === "notes" && which && req.method === "DELETE") { notes = notes.filter((n) => n.id !== which); return json(res, 200, { notes }); }
+      if (what === "settings" && req.method === "GET") return json(res, 200, { settings: { monthlyCapDollars: masterCap }, spentMonthDollars: 3.12, ready: true });
+      if (what === "settings" && req.method === "PATCH") { masterCap = body.settings.monthlyCapDollars; return json(res, 200, { settings: { monthlyCapDollars: masterCap }, spentMonthDollars: 3.12, ready: true }); }
+      return json(res, 404, { error: "not_found" });
+    }
     if (head === "me") return json(res, 200, { id: "u0", name: "Ada", role: owner ? "owner" : "staff", owner, pinSet: true });
     if (head === "defaults" && req.method === "GET") return json(res, 200, { defaults, version });
     if (head === "defaults" && req.method === "PATCH") {
@@ -168,7 +255,7 @@ export async function startFakePlatform({ owner = true } = {}) {
     if (head === "bench") {
       return json(res, 200, {
         guide: { kind: "guide", text: "Scenes. Each level is a scene. Press New scene in the Scenes list and choose Level. A Door's Goes to setting moves the player from one scene to another.", from: "RealmBuilder manual, Scenes" },
-        ai: body.ai ? { kind: "ai", text: "Here's how, step by step, since you're new to RealmBuilder:\n\n1. In the Scenes list on the left, press New scene and choose Level.\n2. Build the new level as you did the first.\n3. Back in your first level, add a Door where the player should leave.\n4. Select the door and set Goes to your new scene.\n\nPress Play to try it: walking through the door loads level two.", model: "the AI model", estimatedCostDollars: 0.0031 } : null,
+        ai: body.ai ? { kind: "ai", text: "Here's how, step by step, since you're new to RealmBuilder:\n\n1. In the Scenes list on the left, press New scene and choose Level.\n2. Build the new level as you did the first.\n3. Back in your first level, add a Door where the player should leave.\n4. Select the door and set Goes to your new scene.\n\nPress Play to try it: walking through the door loads level two.", estimatedCostDollars: 0.0031 } : null,
       });
     }
     if (head === "watch") return json(res, 200, sampleWatch());

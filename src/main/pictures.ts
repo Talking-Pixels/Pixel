@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Session } from "./session.ts";
 
-export const SHOTS: { file: string; hash: string }[] = [
+export const SHOTS: { file: string; hash: string; scrolled?: boolean }[] = [
   { file: "00-sign-in.png", hash: "" },
   { file: "01-personality.png", hash: "#personality" },
   { file: "02-greetings.png", hash: "#personality/greetings" },
@@ -18,7 +18,12 @@ export const SHOTS: { file: string; hash: string }[] = [
   { file: "09-support-desk.png", hash: "#support" },
   { file: "10-watching.png", hash: "#watching" },
   { file: "11-settings.png", hash: "#settings" },
-  { file: "12-pin.png", hash: "#personality?pin=1" },
+  { file: "12-master-today.png", hash: "#master?sample=1" },
+  { file: "12b-master-today-ledger.png", hash: "#master?sample=1", scrolled: true },
+  { file: "13-master-inbox.png", hash: "#master/inbox?sample=1" },
+  { file: "14-master-notes.png", hash: "#master/notes" },
+  // Last: once open, the PIN sheet stays open while the pictures move between screens.
+  { file: "15-pin.png", hash: "#personality?pin=1" },
 ];
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -35,6 +40,10 @@ export async function takePictures(o: { win: BrowserWindow; account: Session; ou
   await o.account.signIn();
   for (const shot of SHOTS.slice(1)) {
     await o.win.loadURL(o.home + shot.hash);
+    if (shot.scrolled) {
+      await wait(900);
+      await o.win.webContents.executeJavaScript("document.querySelector('main')?.scrollTo(0, 1e6)");
+    }
     await shoot(shot.file);
   }
 }

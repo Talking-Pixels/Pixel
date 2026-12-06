@@ -1,9 +1,9 @@
 {
-  "name": "pixel-helper-desk",
-  "productName": "Pixel Helper",
+  "name": "talking-pixels-pixel",
+  "productName": "Pixel",
   "version": "0.1.0",
   "private": true,
-  "description": "Pixel Helper's own program: its personality, teaching and support desk. For you and the staff you allow.",
+  "description": "Pixel: Pixel Helper's personality, teaching and support desk, and Master Pixel Helper. For you and the staff you allow.",
   "author": "Talking Pixels Studios",
   "license": "UNLICENSED",
   "main": "build/main.cjs",
@@ -29,7 +29,7 @@
     "typescript": "5.9.3"
   },
   "build": {
-    "appId": "games.talkingpixels.helperdesk",
+    "appId": "games.talkingpixels.pixel",
     "copyright": "Copyright Talking Pixels Studios",
     "directories": { "output": "release", "buildResources": "assets" },
     "files": ["build/**", "package.json"],

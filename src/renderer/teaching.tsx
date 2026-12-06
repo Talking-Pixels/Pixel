@@ -174,7 +174,7 @@ function BenchResult({ title, answer, label }: { title: string; answer: BenchAns
         : answer.kind === "none" ? <p className="phd-fine">{answer.why}</p>
         : <>
           <p className="phd-answer">{answer.text}</p>
-          <small className="phd-fine">{answer.kind === "guide" ? `From: ${answer.from}` : `${answer.model} · about $${answer.estimatedCostDollars.toFixed(4)}`}</small>
+          <small className="phd-fine">{answer.kind === "guide" ? `From: ${answer.from}` : `Talking Pixels AI · about $${answer.estimatedCostDollars.toFixed(4)}`}</small>
         </>}
     </Panel>
   );

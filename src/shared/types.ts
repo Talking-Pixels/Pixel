@@ -1,5 +1,5 @@
 // What the screens and the program's inside say to each other through the door (src/preload/preload.ts).
-import type { ApiResult } from "./api.ts";
+import type { ApiResult, LedgerRead } from "./api.ts";
 
 export type SignInProblem = "denied" | "timeout" | "unavailable" | "offline" | "failed" | "not-staff" | "signed-out-elsewhere";
 export type AccountState =
@@ -10,7 +10,7 @@ export type AccountState =
 export type AppInfo = { version: string; site: string; remembers: boolean };
 export type WindowAction = "minimize" | "maximize" | "close";
 
-/** Only these Platform addresses may be asked for, each with the methods it answers. */
+/** Only these Platform addresses may be asked for, each with the methods it answers. ":id" is one id. */
 export const ROUTES: Record<string, readonly ("GET" | "POST" | "PATCH" | "DELETE")[]> = {
   "me": ["GET"],
   "defaults": ["GET", "PATCH"],
@@ -21,15 +21,37 @@ export const ROUTES: Record<string, readonly ("GET" | "POST" | "PATCH" | "DELETE
   "bench": ["POST"],
   "watch": ["GET"],
   "people": ["GET", "PATCH"],
+  // Master Pixel Helper (D45), owner only.
+  "master/summary": ["GET"],
+  "master/issues": ["GET"],
+  "master/issues/:id": ["POST"],
+  "master/issues/:id/suggest": ["POST"],
+  "master/ask": ["POST"],
+  "master/notes": ["GET", "POST", "DELETE"],
+  "master/notes/:id": ["PATCH", "DELETE"],
+  "master/settings": ["GET", "PATCH"],
 };
+
+/** Calls that change nothing, so they need no PIN: the test bench, asking Master, and drafting a suggestion. */
+export const NO_PIN = new Set(["bench", "master/ask", "master/issues/:id/suggest"]);
+
+const PATTERNS = Object.keys(ROUTES).map((name) => name.split("/"));
 
 /** Turn "lessons/abc_123?status=waiting" into its route name, or null when it isn't one of ours. */
 export function routeOf(path: string): string | null {
   const [bare] = path.split("?");
-  if (!/^[a-z-]+(\/[A-Za-z0-9_-]{1,64})?$/.test(bare)) return null;
-  const [head, id] = bare.split("/");
-  const name = id ? `${head}/:id` : head;
-  return Object.hasOwn(ROUTES, name) ? name : null;
+  const parts = bare.split("/");
+  if (!parts.every((part) => /^[A-Za-z0-9_-]{1,64}$/.test(part))) return null;
+  // Each word in the pattern must match exactly; ":id" takes any one id. No two patterns can match the same path.
+  const found = PATTERNS.find((pattern) => pattern.length === parts.length && pattern.every((word, i) => word === ":id" || word === parts[i]));
+  return found ? found.join("/") : null;
+}
+
+/** Does this call need the PIN? Every change does, except the few in NO_PIN. */
+export function needsPin(method: string, path: string) {
+  if (method === "GET") return false;
+  const route = routeOf(path);
+  return !route || !NO_PIN.has(route);
 }
 
 export const CHANNELS = {
@@ -43,6 +65,7 @@ export const CHANNELS = {
   lock: "phd:lock",
   pinKept: "phd:pin-kept",
   window: "phd:window",
+  ledger: "phd:ledger",
 } as const;
 
 export interface Bridge {
@@ -56,4 +79,6 @@ export interface Bridge {
   lock(): Promise<void>;
   pinKept(): Promise<boolean>;
   window(action: WindowAction): Promise<void>;
+  /** The Studio Ledger on this PC, read now (read only). */
+  ledger(): Promise<LedgerRead>;
 }

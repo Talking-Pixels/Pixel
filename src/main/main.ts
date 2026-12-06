@@ -1,4 +1,4 @@
-// Pixel Helper's own program: its personality, teaching and support desk, for you and the staff you allow (D44).
+// Pixel, Pixel Helper's own program: its personality, teaching and support desk, for you and the staff you allow (D44).
 // The brain stays on the Platform: this program holds no knowledge, no AI key and no spending of its own. It only
 // reads and changes what the Platform keeps, through /api/helper-desk, as the person signed in here.
 //
@@ -10,6 +10,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { CHANNELS, ROUTES, routeOf, type AccountState, type AppInfo, type WindowAction } from "../shared/types.ts";
 import { Session } from "./session.ts";
+import { ledgerDigest, readLedger } from "./ledger.ts";
 import { DEFAULT_PLATFORM, platformOrigin, type TokenStore } from "./signin.ts";
 
 const SCHEME = "tp-helper";
@@ -18,9 +19,12 @@ const dataFlag = process.argv.find((a) => a.startsWith("--data-dir="));
 /** --pictures=<folder>: sign in to a stand-in Platform, picture every screen into the folder, and leave. */
 const picturesFlag = process.argv.find((a) => a.startsWith("--pictures="))?.slice("--pictures=".length) ?? null;
 const testing = Boolean(picturesFlag) && (!app.isPackaged || Boolean(dataFlag));
+/** Where the Studio Ledger is read from. Test runs read a sample one; otherwise TALKING_PIXELS_LEDGER or the usual folder. */
+const ledgerFlag = process.argv.find((a) => a.startsWith("--ledger="))?.slice("--ledger=".length);
+const ledgerFolder = testing && ledgerFlag ? path.resolve(ledgerFlag) : undefined;
 
 // Its own data folder, with a fixed neutral name, so renaming the product never moves anyone's sign-in.
-app.setPath("userData", dataFlag ? path.resolve(dataFlag.slice("--data-dir=".length)) : path.join(app.getPath("appData"), "Talking Pixels Helper Desk"));
+app.setPath("userData", dataFlag ? path.resolve(dataFlag.slice("--data-dir=".length)) : path.join(app.getPath("appData"), "Talking Pixels Pixel"));
 if (!app.requestSingleInstanceLock()) app.exit(0);
 // Pictures are taken at one size whatever this screen's scaling, so each run's pictures match.
 if (testing) app.commandLine.appendSwitch("force-device-scale-factor", "1");
@@ -168,6 +172,10 @@ void app.whenReady().then(async () => {
     if (!name || typeof method !== "string" || !ROUTES[name].includes(method as never)) return { ok: false as const, problem: { status: 400, error: "not_ours" } };
     const plain = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : undefined;
     return account.call(method as "GET", route as string, plain, typeof pin === "string" && pin ? pin.slice(0, 32) : undefined);
+  });
+  handle(CHANNELS.ledger, async () => {
+    const read = await readLedger(ledgerFolder);
+    return "missing" in read ? read : { ledger: read, digest: ledgerDigest(read) };
   });
   handle(CHANNELS.window, (action: WindowAction) => {
     if (!win) return;

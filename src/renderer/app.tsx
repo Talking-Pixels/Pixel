@@ -1,8 +1,8 @@
-// The program's screens: signing in, then five places along the bottom dock (the same dock and look as
-// Talking Pixels Studio): Personality, Teaching, Support desk, Watching, Settings.
+// Pixel's screens: signing in, then the places along the bottom dock (the same dock and look as Talking Pixels
+// Studio): Master Pixel Helper (only for you), Personality, Teaching, Support desk, Watching, Settings.
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Eye, GraduationCap, LifeBuoy, LogIn, Settings as Cog, Sparkles, Lock, Minus, Square, X } from "lucide-react";
+import { Crown, Eye, GraduationCap, LifeBuoy, LogIn, Settings as Cog, Sparkles, Lock, Minus, Square, X } from "lucide-react";
 import type { AccountState } from "../shared/types.ts";
 import type { Me } from "../shared/api.ts";
 import { bridge, Button, FocusRing, PinKeeper, PixelFace, problemWords } from "./ui.tsx";
@@ -11,9 +11,11 @@ import { Teaching } from "./teaching.tsx";
 import { Support } from "./support.tsx";
 import { Watching } from "./watching.tsx";
 import { Settings } from "./settings.tsx";
+import { Master } from "./master.tsx";
 
-type Place = "personality" | "teaching" | "support" | "watching" | "settings";
-const PLACES: { id: Place; label: string; icon: typeof Eye }[] = [
+type Place = "master" | "personality" | "teaching" | "support" | "watching" | "settings";
+const PLACES: { id: Place; label: string; icon: typeof Eye; ownerOnly?: boolean }[] = [
+  { id: "master", label: "Master", icon: Crown, ownerOnly: true },
   { id: "personality", label: "Personality", icon: Sparkles },
   { id: "teaching", label: "Teaching", icon: GraduationCap },
   { id: "support", label: "Support desk", icon: LifeBuoy },
@@ -25,7 +27,7 @@ const PLACES: { id: Place; label: string; icon: typeof Eye }[] = [
 function readHash() {
   const [path, query = ""] = location.hash.slice(1).split("?");
   const [place, sub] = path.split("/");
-  return { place: (PLACES.some((p) => p.id === place) ? place : "personality") as Place, sub: sub ?? "", query: new URLSearchParams(query) };
+  return { place: (PLACES.some((p) => p.id === place) ? place : "") as Place | "", sub: sub ?? "", query: new URLSearchParams(query) };
 }
 
 function TitleBar({ me, onLock, pinKept }: { me: Me | null; onLock: () => void; pinKept: boolean }) {
@@ -33,7 +35,7 @@ function TitleBar({ me, onLock, pinKept }: { me: Me | null; onLock: () => void; 
     <header className="tps-top phd-top">
       <div className="tps-brand">
         <PixelFace face="bot" colour="blue" size={28} />
-        <span><span className="tps-brand-name">{__PRODUCT_NAME__}</span><span className="tps-brand-mode">Teaching and support desk · staff only</span></span>
+        <span><span className="tps-brand-name">{__PRODUCT_NAME__}</span><span className="tps-brand-mode">Pixel Helper's desk · staff only</span></span>
       </div>
       {me ? (
         <div className="phd-who">
@@ -68,7 +70,7 @@ function SignIn({ state }: { state: AccountState }) {
     <main className="phd-signin">
       <div className="tps-glass phd-signin-card">
         <PixelFace face="bot" colour="blue" size={96} />
-        <h1>Pixel Helper</h1>
+        <h1>Pixel</h1>
         <p className="phd-purpose">"To be a user's personal and customizable game dev assistant."</p>
         <p>This is Pixel Helper's teaching desk, support desk and personality settings. Only the owner, and staff the owner allows, can sign in here. Everyone else keeps the helper panel in each tool and on the website.</p>
         {problem ? <p className="phd-problem" role="alert">{SIGN_IN_PROBLEMS[problem] ?? SIGN_IN_PROBLEMS.failed}</p> : null}
@@ -101,7 +103,9 @@ function Desk() {
     return () => clearInterval(timer);
   }, [route]);
   const go = (place: Place, sub = "") => { location.hash = sub ? `${place}/${sub}` : place; };
-  const sub = (s: string) => go(route.place, s);
+  // You open on Master Pixel Helper; staff open on Personality and never see Master.
+  const place: Place = route.place && !(route.place === "master" && !me?.owner) ? route.place : me?.owner ? "master" : "personality";
+  const sub = (s: string) => go(place, s);
 
   return (
     <div className="tps phd" data-mode="desktop">
@@ -111,15 +115,16 @@ function Desk() {
         <main className="tps-main phd-main">
           {problem ? <div className="tps-glass phd-panel" role="alert"><p className="phd-problem">{problem}</p><Button quiet onClick={() => void bridge().signOut()}>Sign out</Button></div>
             : !me ? <p className="phd-empty">Loading…</p>
-            : route.place === "personality" ? <Personality sub={route.sub} onSub={sub} />
-            : route.place === "teaching" ? <Teaching sub={route.sub} onSub={sub} />
-            : route.place === "support" ? <Support />
-            : route.place === "watching" ? <Watching onGo={(p, s) => go(p as Place, s)} />
+            : place === "master" ? <Master sub={route.sub} onSub={sub} />
+            : place === "personality" ? <Personality sub={route.sub} onSub={sub} />
+            : place === "teaching" ? <Teaching sub={route.sub} onSub={sub} />
+            : place === "support" ? <Support />
+            : place === "watching" ? <Watching onGo={(p, s) => go(p as Place, s)} />
             : <Settings me={me} />}
         </main>
         <nav aria-label="Places" className="tps-dock" data-kind="dock">
-          {PLACES.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" aria-current={route.place === id ? "page" : undefined} className="tps-dock-item tps-f" onClick={() => go(id)}>
+          {PLACES.filter((p) => !p.ownerOnly || me?.owner).map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" aria-current={place === id ? "page" : undefined} className="tps-dock-item tps-f" onClick={() => go(id)}>
               <Icon aria-hidden="true" /><span>{label}</span><FocusRing />
             </button>
           ))}

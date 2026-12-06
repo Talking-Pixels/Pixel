@@ -180,3 +180,32 @@ body { background: var(--tp-background); overflow: hidden; }
 .phd .phd-pin-box { width: calc(var(--tp-side-width) * 0.6); text-align: center; font-family: var(--font-heading); font-size: var(--tp-size-title); letter-spacing: var(--tp-tracking-label); }
 .phd-pin .phd-row-end { justify-content: center; }
 .phd-danger { background: var(--tp-starlight); }
+
+/* Master Pixel Helper (D45): the talk column on the left, the site's numbers on the right, the Studio Ledger below. */
+.phd-only { display: inline-flex; align-items: center; gap: var(--tp-space-2); padding: var(--tp-space-2) var(--tp-space-4); border-radius: var(--tp-radius-pill); background: var(--tp-chip); color: var(--tp-text); font-weight: 700; box-shadow: 0 0 var(--tp-glow-rim) var(--tp-glow); }
+.phd-only svg { width: var(--tp-icon-small); height: var(--tp-icon-small); color: var(--tp-link); }
+.phd-master { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--tp-space-4); align-items: start; }
+.phd-master > :last-child { grid-column: 1 / -1; }
+.phd-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--tp-space-4); }
+.phd-tile { display: grid; justify-items: center; gap: var(--tp-space-1); padding: var(--tp-space-5) var(--tp-space-4); text-align: center; }
+.phd-tile h2 { margin: 0; font-size: var(--tp-size-row); color: var(--tp-text-2); }
+.phd-tile-big { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--tp-size-title); color: var(--tp-text); }
+.phd-tile[data-tone="good"] .phd-tile-big { color: var(--tp-state-running); }
+.phd-tile[data-tone="bad"] .phd-tile-big { color: var(--tp-state-waiting); }
+.phd-tile .phd-fine { margin: 0; }
+.phd-talk { display: grid; gap: var(--tp-space-3); }
+.phd-said { display: grid; gap: var(--tp-space-1); padding: var(--tp-space-3) var(--tp-space-4); border-radius: var(--tp-radius-card); background: var(--tp-chip); }
+.phd-said[data-who="you"] { justify-self: end; max-width: 85%; background: var(--tp-chip-selected); }
+.phd-said[data-who="master"] { border-left: var(--tp-underline-width) solid var(--tp-glow); }
+.phd-said > small:first-child { color: var(--tp-text-3); font-weight: 700; }
+.phd-said p { margin: 0; }
+.phd-ledger { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--tp-space-5); }
+.phd-ledger h3 { margin: 0 0 var(--tp-space-2); font-size: var(--tp-size-row); text-align: center; }
+.phd-ledger .tps-rows li { display: grid; gap: var(--tp-space-1); justify-items: start; }
+.phd-ledger .tps-rows small { color: var(--tp-text-3); }
+.phd-history { list-style: none; margin: var(--tp-space-2) 0 0; padding: var(--tp-space-3) 0 0; border-top: var(--tp-edge-width) solid var(--tp-hairline); display: grid; gap: var(--tp-space-1); color: var(--tp-text-3); }
+.phd-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--tp-space-2); }
+.phd-note { display: flex; gap: var(--tp-space-3); align-items: center; justify-content: space-between; padding: var(--tp-space-3) var(--tp-space-4); border-radius: var(--tp-radius-input); background: var(--tp-chip); }
+.phd-note p { margin: 0; color: var(--tp-text-body); }
+.phd-note textarea { flex: 1; }
+.phd-row-start { justify-content: flex-start; align-items: center; }

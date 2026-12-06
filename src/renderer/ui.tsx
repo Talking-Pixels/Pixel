@@ -72,7 +72,7 @@ export function Panel({ title, note, children, end }: { title?: string; note?: s
 
 /** Guide answers and AI answers are always labelled (D42). */
 export function AnswerLabel({ by }: { by: "guide" | "model" | "ai" | "none" }) {
-  const words = by === "guide" ? "Guide answer" : by === "none" ? "No answer yet" : "AI answer";
+  const words = by === "guide" ? "Guide answer" : by === "none" ? "No answer yet" : "Talking Pixels AI";
   return <span className="phd-label" data-by={by === "model" ? "ai" : by}>{words}</span>;
 }
 
@@ -132,7 +132,7 @@ export function problemWords(problem: { error: string; message?: string; status:
   switch (problem.error) {
     case "offline": return "Can't reach Talking Pixels just now. Try again in a moment.";
     case "signed_out": return "You've been signed out. Sign in again.";
-    case "not_allowed": return "The owner hasn't let this account use Pixel Helper's program.";
+    case "not_allowed": return "The owner hasn't let this account use Pixel.";
     case "staff_only": return "Only the owner and staff can use this program.";
     case "changed_elsewhere": return "Someone else changed this while you were working. Load it again, then make your change.";
     case "pin_wrong": return "That PIN isn't right.";

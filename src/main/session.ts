@@ -6,7 +6,7 @@
 // code, so there is no code option here.
 import { HELPER_DESK_CLIENT, PlatformOAuth, SignInError, TokenKeeper, type TokenStore } from "./signin.ts";
 import type { ApiResult } from "../shared/api.ts";
-import type { AccountState, SignInProblem } from "../shared/types.ts";
+import { needsPin, type AccountState, type SignInProblem } from "../shared/types.ts";
 
 export type SessionParts = {
   origin: string;
@@ -108,8 +108,8 @@ export class Session {
   async call<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: Record<string, unknown>, typedPin?: string): Promise<ApiResult<T>> {
     if (this.now.phase !== "signed-in") return { ok: false, problem: { status: 401, error: "signed_out" } };
     const mine = this.attempt;
-    // The test bench changes nothing (an On answer there is capped like any other), so it needs no PIN.
-    const change = method !== "GET" && !path.startsWith("bench");
+    // The test bench, asking Master and drafting a suggestion change nothing, so they need no PIN (types.ts NO_PIN).
+    const change = needsPin(method, path);
     const pin = typedPin ?? (this.pinKept() ? this.pin!.value : undefined);
     if (change && !pin) return { ok: false, problem: { status: 403, error: "pin_required", message: "Type your PIN to make this change." } };
     let token: string;

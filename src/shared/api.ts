@@ -1,7 +1,7 @@
 // What the program and the Platform say to each other, under /api/helper-desk (Platform: docs/pixel-helper-desk.md).
 // The Platform's own copy of these shapes is lib/helper/desk.ts; keep the two the same.
 //
-// Every route answers only to this program's own sign-in (client talking-pixels-helper-desk, permission
+// Every route answers only to this program's own sign-in (client talking-pixels-pixel, permission
 // helper_desk), from an owner account or a staff account you allowed. The role and the allow list are read again
 // on every call. Every change carries the PIN.
 
@@ -22,7 +22,7 @@ export type RefusedTopic = { id: string; topic: string; /** words that mark a qu
 
 /** Your defaults for everyone's helper. Each person's own choices sit on top of these. */
 export type HelperDefaults = {
-  /** The default nickname. Empty means "Pixel Helper". */
+  /** The default nickname. Empty means "Pixel". */
   name: string;
   face: Face;
   colour: Colour;
@@ -90,7 +90,7 @@ export type SupportRequest = {
 
 export type BenchAnswer =
   | { kind: "guide"; text: string; from: string }
-  | { kind: "ai"; text: string; model: string; estimatedCostDollars: number }
+  | { kind: "ai"; text: string; estimatedCostDollars: number }
   | { kind: "none"; why: string };
 
 export type Watch = {
@@ -118,3 +118,47 @@ export type DeskPerson = { id: string; username: string; name: string | null; ro
 /** A failure the program can show: the Platform's own plain message when it gave one. */
 export type ApiError = { error: string; message?: string; status: number };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; problem: ApiError };
+
+// ── Master Pixel Helper (D45): your own assistant for running Talking Pixels. Owner only. ─────────────────────────
+/** The site's facts, as the Platform gathers them (Platform lib/helper/master.ts MasterFacts). */
+export type MasterFacts = {
+  site: { up: boolean; db: "up" | "down"; email: "up" | "off"; version: string; commit: string | null; backups: "ok" | "late" | "none" | "outside" | "unreadable" };
+  signUps: { today: number; week: number };
+  errors: { today: number; week: number; top: { source: string; count: number }[] };
+  support: { open: number; oldestHours: number | null };
+  reports: { open: number };
+  forums: { topicsToday: number; repliesToday: number; unansweredQuestions: number };
+  helper: { mode: string; questionsToday: number; aiAnswersToday: number; spendTodayDollars: number; spendMonthDollars: number; monthlyCapDollars: number };
+  master: { spendMonthDollars: number; monthlyCapDollars: number };
+  waiting: { issues: number; lessons: number };
+};
+export type MasterSummary = { facts: MasterFacts; lines: string[]; at: string };
+
+export type MasterAction = { id: string; label: string; ready: boolean; toSomeone: boolean };
+export type MasterIssue = {
+  id: string;
+  /** "support" (a question sent to a person), "report" or "site". */
+  source: "support" | "report" | "site";
+  title: string;
+  detail: string;
+  status: "waiting" | "done" | "failed" | "dismissed";
+  result: string | null;
+  suggestion: { action: string; text: string } | null;
+  actions: MasterAction[];
+  history: { what: string; at: string; note?: string }[];
+  createdAt: string;
+  decidedAt: string | null;
+};
+export type MasterNote = { id: string; note: string; updatedAt: string };
+export type MasterSettings = { settings: { monthlyCapDollars: number }; spentMonthDollars: number; ready: boolean };
+
+/** The Studio Ledger as the program read it on this PC (src/main/ledger.ts). Read only. */
+export type Ledger = {
+  folder: string;
+  readAt: string;
+  work: { chat: string; product: string; status: string }[];
+  waitingOnYou: number;
+  questions: { number: number; question: string; date: string }[];
+  decisions: { count: number; newest: { id: string; date: string; title: string }[] };
+};
+export type LedgerRead = { ledger: Ledger; digest: string } | { missing: string };

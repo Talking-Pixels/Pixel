@@ -19,6 +19,7 @@ const bridge: Bridge = {
   lock: () => ipcRenderer.invoke(CHANNELS.lock),
   pinKept: () => ipcRenderer.invoke(CHANNELS.pinKept),
   window: (action: WindowAction) => ipcRenderer.invoke(CHANNELS.window, action),
+  ledger: () => ipcRenderer.invoke(CHANNELS.ledger),
 };
 
 contextBridge.exposeInMainWorld("pixelHelper", bridge);
