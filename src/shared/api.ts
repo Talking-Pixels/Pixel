@@ -151,8 +151,7 @@ export type MasterIssue = {
 };
 export type MasterNote = { id: string; note: string; updatedAt: string };
 /** Read only here: the budget is changed in Talking Pixels Studio, Owner > Tool spending (D45, D46). */
-/** `name` is what to call it on screen: your Pixel nickname, or "your assistant"; `nickname` is null when you never named it. */
-export type MasterSettings = { settings: { monthlyCapDollars: number }; spentMonthDollars: number; ready: boolean; changeIn?: "talking-pixels-studio"; name?: string; nickname?: string | null };
+export type MasterSettings = { settings: { monthlyCapDollars: number }; spentMonthDollars: number; ready: boolean; changeIn?: "talking-pixels-studio" };
 
 /** The Studio Ledger as the program read it on this PC (src/main/ledger.ts). Read only. */
 export type Ledger = {

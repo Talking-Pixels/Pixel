@@ -1,4 +1,4 @@
-// The Studio Ledger, read on this PC for your own assistant (D45): who is working on what (board.md), the questions
+// The Studio Ledger, read on this PC for Lumi (D45): who is working on what (board.md), the questions
 // waiting for you (questions.md, "Open" only) and the newest decisions (decisions/index.md). Read only: this program
 // never writes to the ledger. The ledger lives on your PC, not on the server, which is why the program reads it.
 import fs from "node:fs/promises";
@@ -61,7 +61,7 @@ export async function readLedger(folder = process.env.TALKING_PIXELS_LEDGER || L
   }
 }
 
-/** A short digest for your own assistant's answers: what's open, in a few lines. */
+/** A short digest for Lumi's answers: what's open, in a few lines. */
 export function ledgerDigest(ledger: Ledger) {
   return [
     ...ledger.work.map((row) => `Work: ${row.chat} (${row.product}): ${row.status}`),

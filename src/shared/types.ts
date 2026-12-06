@@ -32,7 +32,7 @@ export const ROUTES: Record<string, readonly ("GET" | "POST" | "PATCH" | "DELETE
   "master/settings": ["GET"],
 };
 
-/** Calls that change nothing, so they need no PIN: the test bench, asking your assistant, and drafting a suggestion. */
+/** Calls that change nothing, so they need no PIN: the test bench, asking Lumi, and drafting a suggestion. */
 export const NO_PIN = new Set(["bench", "master/ask", "master/issues/:id/suggest"]);
 
 const PATTERNS = Object.keys(ROUTES).map((name) => name.split("/"));
