@@ -11,7 +11,7 @@ Platform server; this program only reads and changes it.
 
 ## What it does
 
-- **Lumi** (only you, D45; first called Master Pixel Helper). **Today** shows the site in plain words from its own numbers (up or
+- **Lumi** (only you, D45; first called Master Pixel Helper). **Chat** (6 Dec) keeps your conversations: Lumi remembers the rest of a chat, you can start a new one, read past ones or delete them, and a job it raises waits under Waiting on you for your PIN. **Today** shows the site in plain words from its own numbers (up or
   down, version, email, backups, sign-ups, errors, Forums, support questions, reports, Pixel Helper's use and spending)
   and the Studio Ledger read on this PC (work going on, questions for you, newest decisions; read only). You can ask it
   anything or have it write today's summary; those answers come from Talking Pixels AI on its own monthly budget.

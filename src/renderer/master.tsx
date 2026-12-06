@@ -5,16 +5,16 @@
 // suggests; you approve, edit or dismiss that one issue; your OK never carries over to another (your rule, 5 Dec).
 // Notes: what it remembers, yours to read, edit and wipe, plus its budget.
 import { useEffect, useState } from "react";
-import { BookOpen, Check, Crown, MessageSquare, PenLine, Send, Trash2, X } from "lucide-react";
-import type { Ledger, LedgerRead, MasterIssue, MasterNote, MasterSettings, MasterSummary } from "../shared/api.ts";
+import { BookOpen, Check, Crown, MessageSquare, PenLine, Plus, Send, Trash2, X } from "lucide-react";
+import type { Ledger, LedgerRead, MasterChatReply, MasterChatRow, MasterIssue, MasterNote, MasterSettings, MasterSummary, MasterTurn } from "../shared/api.ts";
 import { bridge, Button, Choice, Field, FocusRing, Loading, Panel, problemWords, Tabs, useLoad, usePin, when } from "./ui.tsx";
 
-type Sub = "today" | "inbox" | "notes";
-const SOURCE_WORDS: Record<MasterIssue["source"], string> = { support: "Support question", report: "Report", site: "The site" };
+type Sub = "today" | "chat" | "inbox" | "notes";
+const SOURCE_WORDS: Record<MasterIssue["source"], string> = { support: "Support question", report: "Report", site: "The site", chat: "From a chat" };
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 export function Master({ sub, onSub }: { sub: string; onSub: (s: string) => void }) {
-  const current: Sub = sub === "inbox" || sub === "notes" ? sub : "today";
+  const current: Sub = sub === "chat" || sub === "inbox" || sub === "notes" ? sub : "today";
   const summary = useLoad<MasterSummary>("master/summary");
   const waiting = summary.data?.facts.waiting.issues ?? 0;
   return (
@@ -24,9 +24,10 @@ export function Master({ sub, onSub }: { sub: string; onSub: (s: string) => void
         <span className="phd-only"><Crown aria-hidden="true" />Only you</span>
       </div>
       <Tabs label="Lumi" current={current} onPick={(t) => onSub(t)} tabs={[
-        { id: "today", label: "Today" }, { id: "inbox", label: "Waiting on you", count: waiting }, { id: "notes", label: "Notes and budget" },
+        { id: "today", label: "Today" }, { id: "chat", label: "Chat" }, { id: "inbox", label: "Waiting on you", count: waiting }, { id: "notes", label: "Notes and budget" },
       ]} />
-      {current === "today" ? <Today summary={summary.data} problem={summary.problem} onRetry={summary.reload} onInbox={() => onSub("inbox")} />
+      {current === "today" ? <Today summary={summary.data} problem={summary.problem} onRetry={summary.reload} onInbox={() => onSub("inbox")} onChat={() => onSub("chat")} />
+        : current === "chat" ? <Chat onRaised={summary.reload} />
         : current === "inbox" ? <Inbox onChanged={summary.reload} />
         : <Notes />}
     </>
@@ -40,7 +41,7 @@ function useLedger() {
   return read;
 }
 
-function Today({ summary, problem, onRetry, onInbox }: { summary?: MasterSummary; problem?: string; onRetry: () => void; onInbox: () => void }) {
+function Today({ summary, problem, onRetry, onInbox, onChat }: { summary?: MasterSummary; problem?: string; onRetry: () => void; onInbox: () => void; onChat: () => void }) {
   const ledger = useLedger();
   const auto = new URLSearchParams(location.hash.split("?")[1] ?? "").get("sample") === "1";
   if (!summary) return <Loading problem={problem} onRetry={onRetry} />;
@@ -48,7 +49,7 @@ function Today({ summary, problem, onRetry, onInbox }: { summary?: MasterSummary
   return (
     <div className="phd-master">
       <div className="phd-stack phd-col">
-        <Talk ledger={ledger && "ledger" in ledger ? ledger.digest : ""} auto={auto} lines={summary.lines} />
+        <Talk ledger={ledger && "ledger" in ledger ? ledger.digest : ""} auto={auto} lines={summary.lines} onChat={onChat} />
       </div>
       <div className="phd-stack phd-col">
         <div className="phd-tiles">
@@ -100,47 +101,122 @@ function Bar({ label, spent, cap }: { label: string; spent: number; cap: number 
 
 type Said = { who: "you" | "master"; text: string; spent?: number };
 
-/** Asking it things. Each answer is paid from its own budget, so nothing is asked without you pressing a button. */
-function Talk({ ledger, auto, lines }: { ledger: string; auto: boolean; lines: string[] }) {
+/** The free facts, and a written summary paid from its own budget. Questions go to Chat, which remembers them. */
+function Talk({ ledger, auto, lines, onChat }: { ledger: string; auto: boolean; lines: string[]; onChat: () => void }) {
   const [said, setSaid] = useState<Said[]>([]);
-  const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const ask = async (body: { question?: string; summary?: boolean }) => {
+  const summary = async () => {
     setBusy(true); setProblem(null);
-    if (body.question) setSaid((s) => [...s, { who: "you", text: body.question! }]);
-    const r = await bridge().call<{ answer: string; spentDollars: number }>("POST", "master/ask", { ...body, ledger });
+    const r = await bridge().call<{ answer: string; spentDollars: number }>("POST", "master/ask", { summary: true, ledger });
     setBusy(false);
-    if (r.ok) { setSaid((s) => [...s, { who: "master", text: r.data.answer, spent: r.data.spentDollars }]); setQuestion(""); }
+    if (r.ok) setSaid([{ who: "master", text: r.data.answer, spent: r.data.spentDollars }]);
     else setProblem(problemWords(r.problem));
   };
   useEffect(() => {
-    if (!auto) return;
-    void (async () => { await ask({ summary: true }); await ask({ question: "How many people signed up this week, and is that more than last week?" }); })();
-    // Pictures only: shows a summary and one question.
-  }, [auto]);
+    if (auto) void summary();
+    // Pictures only: shows a summary.
+  }, [auto]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Panel title="Today, in plain words" note="These lines are the site's own numbers, and free. A written summary or an answer to your question uses Lumi's own budget.">
+    <Panel title="Today, in plain words" note="These lines are the site's own numbers, and free. A written summary uses Lumi's own budget.">
       <ul className="phd-facts">{lines.map((line) => <li key={line}>{line}</li>)}</ul>
       <div className="phd-talk" aria-live="polite">
         {said.map((s, i) => (
           <div key={i} className="phd-said" data-who={s.who}>
-            <small>{s.who === "you" ? "You" : "Lumi"}</small>
+            <small>Lumi</small>
             <p className="phd-answer">{s.text}</p>
             {s.spent !== undefined ? <small className="phd-fine">Talking Pixels AI · about ${s.spent.toFixed(4)}</small> : null}
           </div>
         ))}
       </div>
       {problem ? <p className="phd-problem" role="alert">{problem}</p> : null}
-      <Field label="Ask Lumi">
-        <textarea rows={2} maxLength={2000} value={question} placeholder="How many people signed up this week?" onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && question.trim() && !busy) { e.preventDefault(); void ask({ question: question.trim() }); } }} />
-      </Field>
       <div className="phd-row-end">
-        <Button quiet disabled={busy} onClick={() => void ask({ summary: true })}><BookOpen aria-hidden="true" />Write today's summary</Button>
-        <Button disabled={busy || !question.trim()} onClick={() => void ask({ question: question.trim() })}><MessageSquare aria-hidden="true" />{busy ? "Thinking…" : "Ask"}</Button>
+        <Button quiet disabled={busy} onClick={() => void summary()}><BookOpen aria-hidden="true" />{busy ? "Writing…" : "Write today's summary"}</Button>
+        <Button onClick={onChat}><MessageSquare aria-hidden="true" />Chat with Lumi</Button>
       </div>
     </Panel>
+  );
+}
+
+// ── Chat (6 Dec): Lumi remembers the rest of the chat ─────────────────────────────────────────────────────────────
+/** Your chats with Lumi. Each answer is paid from its own budget; a job it raises waits under Waiting on you. */
+function Chat({ onRaised }: { onRaised: () => void }) {
+  const ledgerRead = useLedger();
+  const ledger = ledgerRead && "ledger" in ledgerRead ? ledgerRead.digest : "";
+  const auto = new URLSearchParams(location.hash.split("?")[1] ?? "").get("sample") === "1";
+  const list = useLoad<{ chats: MasterChatRow[] }>("master/chats");
+  const [chat, setChat] = useState<string>("new");
+  const [turns, setTurns] = useState<MasterTurn[]>([]);
+  const [question, setQuestion] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const open = async (id: string) => {
+    setChat(id); setProblem(null);
+    if (id === "new") { setTurns([]); return; }
+    const r = await bridge().call<{ turns: MasterTurn[] }>("GET", `master/chats/${id}`);
+    if (r.ok) setTurns(r.data.turns); else setProblem(problemWords(r.problem));
+  };
+  const send = async (text: string) => {
+    if (text.length < 2 || busy) return;
+    setBusy(true); setProblem(null);
+    const r = await bridge().call<MasterChatReply>("POST", "master/ask", { chat, question: text, ledger });
+    setBusy(false);
+    if (!r.ok) { setProblem(problemWords(r.problem)); return; }
+    setQuestion("");
+    setTurns((t) => [...t, ...r.data.said]);
+    if (r.data.issueId) onRaised();
+    if (chat === "new") { setChat(r.data.chat.id); list.reload(); }
+  };
+  const remove = async (id: string | "all") => {
+    const r = await bridge().call<{ chats: MasterChatRow[] }>("DELETE", id === "all" ? "master/chats" : `master/chats/${id}`);
+    if (!r.ok) { setProblem(problemWords(r.problem)); return; }
+    list.set(r.data);
+    if (id === "all" || id === chat) { setChat("new"); setTurns([]); }
+  };
+  useEffect(() => {
+    if (!auto || !list.data?.chats[0]) return;
+    void open(list.data.chats[0].id);
+    // Pictures only: opens the newest chat.
+  }, [auto, list.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="phd-chat">
+      <Panel title="Your chats" end={list.data?.chats.length ? <Button quiet danger onClick={() => void remove("all")}><Trash2 aria-hidden="true" />Delete all</Button> : null}>
+        <Button onClick={() => void open("new")}><Plus aria-hidden="true" />New chat</Button>
+        {!list.data ? <Loading problem={list.problem} onRetry={list.reload} /> : (
+          <ul className="phd-chat-list">
+            {list.data.chats.map((row) => (
+              <li key={row.id} data-current={row.id === chat || undefined}>
+                <button type="button" className="phd-chat-pick tps-f" onClick={() => void open(row.id)}><span>{row.title}</span><small>{when(row.updatedAt)}</small><FocusRing /></button>
+                <Button quiet onClick={() => void remove(row.id)} aria-label={`Delete the chat ${row.title}`}><Trash2 aria-hidden="true" /></Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+      <Panel title={chat === "new" ? "New chat" : list.data?.chats.find((row) => row.id === chat)?.title ?? "Chat"}
+        note="Lumi remembers the rest of this chat. It never acts on its own: anything it should do waits under Waiting on you for your PIN.">
+        <div className="phd-talk" aria-live="polite">
+          {turns.map((t) => (
+            <div key={t.id} className="phd-said" data-who={t.who === "you" ? "you" : "master"}>
+              <small>{t.who === "you" ? "You" : "Lumi"}</small>
+              <p className="phd-answer">{t.text}</p>
+              {t.spentDollars !== undefined ? <small className="phd-fine">Talking Pixels AI · about ${t.spentDollars.toFixed(4)}</small> : null}
+              {t.issueId ? <small className="phd-raised">Added to Waiting on you, for your approval.</small> : null}
+            </div>
+          ))}
+        </div>
+        {problem ? <p className="phd-problem" role="alert">{problem}</p> : null}
+        <Field label="Your message to Lumi">
+          <textarea rows={2} maxLength={2000} value={question} placeholder="What needs my attention today?" onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(question.trim()); } }} />
+        </Field>
+        <div className="phd-row-end">
+          <Button disabled={busy || question.trim().length < 2} onClick={() => void send(question.trim())}><Send aria-hidden="true" />{busy ? "Thinking…" : "Send"}</Button>
+        </div>
+      </Panel>
+    </div>
   );
 }
 

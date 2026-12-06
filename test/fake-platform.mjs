@@ -122,6 +122,16 @@ export async function startFakePlatform({ owner = true } = {}) {
   let staff = [{ id: "u9", username: "kai", name: "Kai", role: "staff", allowed: true }, { id: "u8", username: "noor", name: "Noor", role: "staff", allowed: false }];
   const state = { requests: [], revoked: 0, changes: [] };
   let issues = sampleIssues(), notes = sampleNotes(), masterCap = 20;
+  // Lumi's chats (6 Dec), for the Chat picture: one chat that carries on, with a job it raised.
+  let chats = [
+    { id: "c2", title: "Draft a brief for tidying the store page", updatedAt: "2026-12-06T09:40:00Z", turns: [
+      { id: "c2-0", who: "you", text: "How are sign-ups this week?", issueId: null, at: "2026-12-06T09:31:00Z" },
+      { id: "c2-1", who: "lumi", text: "41 people signed up this week, 9 more than last week. Most came on Tuesday, the day the RealmBuilder update went out.", spentDollars: 0.0042, issueId: null, at: "2026-12-06T09:31:05Z" },
+      { id: "c2-2", who: "you", text: "Good. Draft a brief for tidying the store page so games show before the filters.", issueId: null, at: "2026-12-06T09:39:00Z" },
+      { id: "c2-3", who: "lumi", text: "Here is a short brief for a building helper: show the first row of games straight away and fold the filters into one bar above them. I've put it under Waiting on you; nothing happens until you approve it with your PIN.", spentDollars: 0.0051, issueId: "i-chat", at: "2026-12-06T09:39:06Z" },
+    ] },
+    { id: "c1", title: "What changed in the last week?", updatedAt: "2026-12-05T17:02:00Z", turns: [] },
+  ];
   let origin = "";
   const issue = () => {
     const a = "access-" + crypto.randomBytes(12).toString("hex"), r = "refresh-" + crypto.randomBytes(12).toString("hex");
@@ -168,7 +178,7 @@ export async function startFakePlatform({ owner = true } = {}) {
     if (!access.has(token) || access.get(token) < Date.now()) return json(res, 401, { error: "unauthorized" });
     const path = u.pathname.slice("/api/helper-desk/".length);
     const body = req.method === "GET" ? {} : JSON.parse((await read(req)) || "{}");
-    const change = req.method !== "GET" && path !== "bench" && path !== "master/ask" && !/^master\/issues\/[^/]+\/suggest$/.test(path);
+    const change = req.method !== "GET" && path !== "bench" && path !== "master/ask" && !/^master\/issues\/[^/]+\/suggest$/.test(path) && !/^master\/chats(\/[^/]+)?$/.test(path);
     if (change) {
       if (!body.pin) return json(res, 403, { error: "pin_required", message: "Type your PIN to make this change." });
       if (body.pin !== PIN) return json(res, 403, { error: "pin_wrong", message: "That PIN isn't right." });
@@ -198,6 +208,17 @@ export async function startFakePlatform({ owner = true } = {}) {
         Object.assign(found, { status: "done", result, decidedAt: new Date().toISOString() });
         state.approved = [...(state.approved ?? []), `${found.id}:${body.do}`];
         return json(res, 200, { ok: true, result });
+      }
+      if (what === "chats" && req.method === "GET" && !which) return json(res, 200, { chats: chats.map(({ id, title, updatedAt }) => ({ id, title, updatedAt })) });
+      if (what === "chats" && req.method === "GET") { const c = chats.find((x) => x.id === which); return c ? json(res, 200, { chat: c, turns: c.turns }) : json(res, 404, { error: "not_found" }); }
+      if (what === "chats" && req.method === "DELETE") { chats = which ? chats.filter((x) => x.id !== which) : []; return json(res, 200, { chats: chats.map(({ id, title, updatedAt }) => ({ id, title, updatedAt })) }); }
+      if (what === "ask" && body.chat) {
+        let c = chats.find((x) => x.id === body.chat);
+        if (!c) { c = { id: "c" + (chats.length + 1), title: body.question.slice(0, 80), updatedAt: new Date().toISOString(), turns: [] }; chats = [c, ...chats]; }
+        const now = new Date().toISOString(), n = c.turns.length;
+        const said = [{ id: `${c.id}-${n}`, who: "you", text: body.question, issueId: null, at: now }, { id: `${c.id}-${n + 1}`, who: "lumi", text: "Yes: 41 this week against 32 last week.", spentDollars: 0.0038, issueId: null, at: now }];
+        c.turns.push(...said);
+        return json(res, 200, { chat: { id: c.id, title: c.title }, said, answer: said[1].text, spentDollars: 0.0038, issueId: null });
       }
       if (what === "ask") {
         const answer = body.summary

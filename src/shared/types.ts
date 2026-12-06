@@ -30,10 +30,14 @@ export const ROUTES: Record<string, readonly ("GET" | "POST" | "PATCH" | "DELETE
   "master/notes": ["GET", "POST", "DELETE"],
   "master/notes/:id": ["PATCH", "DELETE"],
   "master/settings": ["GET"],
+  // Lumi's chats (6 Dec): past chats, one chat, delete.
+  "master/chats": ["GET", "DELETE"],
+  "master/chats/:id": ["GET", "DELETE"],
 };
 
-/** Calls that change nothing, so they need no PIN: the test bench, asking Lumi, and drafting a suggestion. */
-export const NO_PIN = new Set(["bench", "master/ask", "master/issues/:id/suggest"]);
+/** Calls that need no PIN: the test bench, asking Lumi, drafting a suggestion (they change nothing), and deleting your
+ *  own chats with Lumi (they act on nothing but the chat). */
+export const NO_PIN = new Set(["bench", "master/ask", "master/issues/:id/suggest", "master/chats", "master/chats/:id"]);
 
 const PATTERNS = Object.keys(ROUTES).map((name) => name.split("/"));
 

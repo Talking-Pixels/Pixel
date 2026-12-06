@@ -137,8 +137,8 @@ export type MasterSummary = { facts: MasterFacts; lines: string[]; at: string };
 export type MasterAction = { id: string; label: string; ready: boolean; toSomeone: boolean };
 export type MasterIssue = {
   id: string;
-  /** "support" (a question sent to a person), "report" or "site". */
-  source: "support" | "report" | "site";
+  /** "support" (a question sent to a person), "report", "site", or "chat" (a job Lumi raised in a chat: words only). */
+  source: "support" | "report" | "site" | "chat";
   title: string;
   detail: string;
   status: "waiting" | "done" | "failed" | "dismissed";
@@ -150,6 +150,10 @@ export type MasterIssue = {
   decidedAt: string | null;
 };
 export type MasterNote = { id: string; note: string; updatedAt: string };
+/** Lumi's chats (6 Dec). `issueId` is a job the answer raised, waiting in the inbox for your PIN. */
+export type MasterChatRow = { id: string; title: string; updatedAt: string };
+export type MasterTurn = { id: string; who: "you" | "lumi"; text: string; spentDollars?: number; issueId: string | null; at: string };
+export type MasterChatReply = { chat: { id: string; title?: string }; said: MasterTurn[]; answer: string; spentDollars: number; issueId: string | null };
 /** Read only here: the budget is changed in Talking Pixels Studio, Owner > Tool spending (D45, D46). */
 export type MasterSettings = { settings: { monthlyCapDollars: number }; spentMonthDollars: number; ready: boolean; changeIn?: "talking-pixels-studio" };
 

@@ -20,6 +20,7 @@ export const SHOTS: { file: string; hash: string; scrolled?: boolean }[] = [
   { file: "11-settings.png", hash: "#settings" },
   { file: "12-master-today.png", hash: "#master?sample=1" },
   { file: "12b-master-today-ledger.png", hash: "#master?sample=1", scrolled: true },
+  { file: "12c-master-chat.png", hash: "#master/chat?sample=1" },
   { file: "13-master-inbox.png", hash: "#master/inbox?sample=1" },
   { file: "14-master-notes.png", hash: "#master/notes" },
   // Last: once open, the PIN sheet stays open while the pictures move between screens.
