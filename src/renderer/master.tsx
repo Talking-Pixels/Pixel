@@ -321,7 +321,7 @@ function NoteRow({ note, onSave, onRemove }: { note: MasterNote; onSave: (text: 
   );
 }
 
-/** Shown, not changed: you set the budget in Talking Pixels Studio's admin area, beside every other money limit (D45). */
+/** Shown, not changed: you set the budget in your own copy of Talking Pixels Studio, Owner > Tool spending (D45, D46). */
 function Budget({ settings, problem, onRetry }: { settings?: MasterSettings; problem?: string; onRetry: () => void }) {
   if (!settings) return <Loading problem={problem} onRetry={onRetry} />;
   const cap = settings.settings.monthlyCapDollars;
@@ -329,7 +329,7 @@ function Budget({ settings, problem, onRetry }: { settings?: MasterSettings; pro
     <Panel title="Its own budget" note="Master Pixel Helper always uses Talking Pixels AI, paid from this monthly budget. It's kept apart from everyone else's Pixel Helper limits. When it's used up, it stops and says so.">
       <Bar label="This month" spent={settings.spentMonthDollars} cap={cap} />
       {!settings.ready ? <p className="phd-problem">The AI key isn't set on the server, so it can't answer yet.</p> : null}
-      <p>To change the budget, open Talking Pixels Studio, then its admin area, then Pixel Helper. Only you can see it there.</p>
+      <p>To change the budget, open your own copy of Talking Pixels Studio, then Owner, then Tool spending. Only you have it there.</p>
     </Panel>
   );
 }

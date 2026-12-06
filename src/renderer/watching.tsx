@@ -1,11 +1,11 @@
 // Watching: questions, Guide answers against AI answers, and spend. Read-only. The master switch and the budgets
-// are changed in Talking Pixels Studio's admin area with every other tool (D41); this only shows them.
+// are changed only by the site owner, in Talking Pixels Studio under Owner > Tool spending (D46); this only shows them.
 import { Info } from "lucide-react";
 import type { Totals, Watch } from "../shared/api.ts";
 import { AnswerLabel, Button, Loading, Panel, useLoad, when } from "./ui.tsx";
 
 const MODE_WORDS = { off: "Off: no answers", guide: "Guide: built-in and learned answers only", on: "On: AI answers using credits" } as const;
-const ON_FOR = { everyone: "everyone", testers: "testers", staff: "staff only" } as const;
+const ON_FOR = { owner: "the site owner only", staff: "staff only", testers: "testers", everyone: "everyone" } as const;
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 function Split({ totals }: { totals: Totals }) {
@@ -51,7 +51,7 @@ export function Watching({ onGo }: { onGo: (place: string, sub: string) => void 
       </div>
       <div className="phd-notice tps-glass" role="note">
         <Info aria-hidden="true" />
-        <p>The master switch and spending limits are changed in Talking Pixels Studio's admin area, with every other tool. Here you can only see them.</p>
+        <p>The master switch, who gets AI answers, the limits and which AI answers are changed only by the site owner, in Talking Pixels Studio under Owner, then Tool spending. Here you can only see them.</p>
       </div>
       <div className="phd-grid">
         <div className="phd-stack phd-col">

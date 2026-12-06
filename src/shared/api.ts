@@ -94,7 +94,7 @@ export type BenchAnswer =
   | { kind: "none"; why: string };
 
 export type Watch = {
-  master: { mode: "off" | "guide" | "on"; onFor: "everyone" | "testers" | "staff"; dailyQuestions: number; dailyCapDollars: number; monthlyCapDollars: number };
+  master: { mode: "off" | "guide" | "on"; onFor: "owner" | "staff" | "testers" | "everyone"; dailyQuestions: number; dailyCapDollars: number; monthlyCapDollars: number };
   paidReady: boolean;
   today: Totals;
   month: Totals;
@@ -150,7 +150,7 @@ export type MasterIssue = {
   decidedAt: string | null;
 };
 export type MasterNote = { id: string; note: string; updatedAt: string };
-/** Read only here: the budget is changed in Talking Pixels Studio's admin area (D45). */
+/** Read only here: the budget is changed in Talking Pixels Studio, Owner > Tool spending (D45, D46). */
 export type MasterSettings = { settings: { monthlyCapDollars: number }; spentMonthDollars: number; ready: boolean; changeIn?: "talking-pixels-studio" };
 
 /** The Studio Ledger as the program read it on this PC (src/main/ledger.ts). Read only. */

@@ -18,7 +18,7 @@ Platform server; this program only reads and changes it.
   **Waiting on you** lists each thing it found, one issue at a time. It can suggest what to do; you approve, change or
   dismiss that one issue, and your OK never covers the next one. It never answers or acts toward anyone on its own, and
   there is no setting that makes it. Actions whose admin routes aren't built yet are shown but can't be approved.
-  **Notes and budget**: what it remembers (read, edit, wipe) and its budget and this month's spend, shown only: you change the budget in Talking Pixels Studio's admin area, beside every other money limit.
+  **Notes and budget**: what it remembers (read, edit, wipe) and its budget and this month's spend, shown only: you change the budget in your own copy of Talking Pixels Studio, under Owner, then Tool spending, beside every other money limit.
 - **Personality**: the defaults everyone starts from: name, face, colour, greetings (first time, returning, per tool,
   seasonal with dates, with `{name}`, `{helper}`, `{tool}` and `{timeofday}` filled in), tone and which tones people may
   pick, answer length, how often Guide suggests things, house wording and words to avoid, topics it won't help with
@@ -28,7 +28,7 @@ Platform server; this program only reads and changes it.
 - **Support desk**: questions people chose to send to a person. A reply can also become a lesson, which then waits in
   the approval line.
 - **Watching**: questions asked, Guide answers against AI answers, and spending. Read only: the master switch and
-  budgets stay in Talking Pixels Studio's admin area.
+  budgets stay in Talking Pixels Studio, under Owner, then Tool spending (yours only).
 - **Settings**: your sign-in and PIN, and (for you only) which staff may use the program.
 
 Every change asks for your sign-in PIN. The program keeps it for five minutes, in memory only; **Lock** forgets it at
