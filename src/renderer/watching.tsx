@@ -51,11 +51,11 @@ export function Watching({ onGo }: { onGo: (place: string, sub: string) => void 
       </div>
       <div className="phd-notice tps-glass" role="note">
         <Info aria-hidden="true" />
-        <p>The master switch, who gets AI answers, the limits and which AI answers are changed only by the site owner, in Talking Pixels Studio under Owner, then Tool spending. Here you can only see them.</p>
+        <p>The main switch, who gets AI answers, the limits and which AI answers are changed only by the site owner, in Talking Pixels Studio under Owner, then Tool spending. Here you can only see them.</p>
       </div>
       <div className="phd-grid">
         <div className="phd-stack phd-col">
-        <Panel title="Master switch">
+        <Panel title="Main switch">
           <p className="phd-big">{MODE_WORDS[d.master.mode]}</p>
           <ul className="phd-facts">
             <li>AI answers for <strong>{ON_FOR[d.master.onFor]}</strong></li>

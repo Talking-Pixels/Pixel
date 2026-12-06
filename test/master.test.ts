@@ -61,7 +61,7 @@ test("the Studio Ledger: open work, open questions only, newest decisions first"
   assert.deepEqual(read.questions.map((q) => q.number), [12, 21], "answered questions are left out");
   assert.equal(read.questions[1].question, "Keep the old Launcher news routes, or remove them? See contracts.md.", "plain words");
   assert.equal(read.decisions.newest[0].id, "D45");
-  assert.equal(read.decisions.newest[0].title, "Master Pixel Helper: your own assistant for running Talking Pixels.");
+  assert.equal(read.decisions.newest[0].title, "Lumi: your own assistant for running Talking Pixels.");
   assert.match(ledgerDigest(read), /Question 21 for you/);
   const missing = await readLedger(path.join(import.meta.dirname, "no-such-folder"));
   assert.ok("missing" in missing, "a missing ledger is said plainly, never read as 'nothing open'");

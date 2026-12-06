@@ -1,8 +1,8 @@
 // Pixel's screens: signing in, then the places along the bottom dock (the same dock and look as Talking Pixels
-// Studio): Master Pixel Helper (only for you), Personality, Teaching, Support desk, Watching, Settings.
+// Studio): Lumi (only for you), Personality, Teaching, Support desk, Watching, Settings.
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Crown, Eye, GraduationCap, LifeBuoy, LogIn, Settings as Cog, Sparkles, Lock, Minus, Square, X } from "lucide-react";
+import { Eye, Lightbulb, GraduationCap, LifeBuoy, LogIn, Settings as Cog, Sparkles, Lock, Minus, Square, X } from "lucide-react";
 import type { AccountState } from "../shared/types.ts";
 import type { Me } from "../shared/api.ts";
 import { bridge, Button, FocusRing, PinKeeper, PixelFace, problemWords } from "./ui.tsx";
@@ -15,7 +15,7 @@ import { Master } from "./master.tsx";
 
 type Place = "master" | "personality" | "teaching" | "support" | "watching" | "settings";
 const PLACES: { id: Place; label: string; icon: typeof Eye; ownerOnly?: boolean }[] = [
-  { id: "master", label: "Master", icon: Crown, ownerOnly: true },
+  { id: "master", label: "Lumi", icon: Lightbulb, ownerOnly: true },
   { id: "personality", label: "Personality", icon: Sparkles },
   { id: "teaching", label: "Teaching", icon: GraduationCap },
   { id: "support", label: "Support desk", icon: LifeBuoy },
@@ -103,7 +103,7 @@ function Desk() {
     return () => clearInterval(timer);
   }, [route]);
   const go = (place: Place, sub = "") => { location.hash = sub ? `${place}/${sub}` : place; };
-  // You open on Master Pixel Helper; staff open on Personality and never see Master.
+  // You open on Lumi; staff open on Personality and never see Lumi.
   const place: Place = route.place && !(route.place === "master" && !me?.owner) ? route.place : me?.owner ? "master" : "personality";
   const sub = (s: string) => go(place, s);
 

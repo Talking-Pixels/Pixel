@@ -1,4 +1,4 @@
-// Master Pixel Helper (D45): your own assistant for running Talking Pixels. Only you see this place.
+// Lumi (D45): your own assistant for running Talking Pixels. Only you see this place.
 //
 // Today: the site in plain words (free, from the Platform's own numbers), a written summary and questions (paid, on
 // its own monthly budget), and the Studio Ledger read on this PC. Inbox: each thing it found, one at a time. It
@@ -20,10 +20,10 @@ export function Master({ sub, onSub }: { sub: string; onSub: (s: string) => void
   return (
     <>
       <div className="tps-head phd-head">
-        <div><p className="tps-eyebrow">Master Pixel Helper</p><h1>Running Talking Pixels</h1></div>
+        <div><p className="tps-eyebrow">Lumi</p><h1>Running Talking Pixels</h1></div>
         <span className="phd-only"><Crown aria-hidden="true" />Only you</span>
       </div>
-      <Tabs label="Master Pixel Helper" current={current} onPick={(t) => onSub(t)} tabs={[
+      <Tabs label="Lumi" current={current} onPick={(t) => onSub(t)} tabs={[
         { id: "today", label: "Today" }, { id: "inbox", label: "Waiting on you", count: waiting }, { id: "notes", label: "Notes and budget" },
       ]} />
       {current === "today" ? <Today summary={summary.data} problem={summary.problem} onRetry={summary.reload} onInbox={() => onSub("inbox")} />
@@ -60,14 +60,14 @@ function Today({ summary, problem, onRetry, onInbox }: { summary?: MasterSummary
         </div>
         <Panel title="Waiting on you" note="Each one waits for your answer. Nothing is done without you.">
           <div className="phd-stack">
-            <Button quiet onClick={onInbox}><strong>{f.waiting.issues}</strong>&nbsp;in Master Pixel Helper's inbox</Button>
+            <Button quiet onClick={onInbox}><strong>{f.waiting.issues}</strong>&nbsp;in Lumi's inbox</Button>
             <p className="phd-fine">{f.support.open} support question{f.support.open === 1 ? "" : "s"}{f.support.oldestHours !== null ? ` (oldest ${f.support.oldestHours} hours)` : ""} · {f.reports.open} open report{f.reports.open === 1 ? "" : "s"} · {f.waiting.lessons} lesson{f.waiting.lessons === 1 ? "" : "s"} to approve</p>
           </div>
         </Panel>
         <Panel title="Pixel Helper and spending">
           <p className="phd-fine">Pixel Helper today: {f.helper.questionsToday} questions, {f.helper.aiAnswersToday} Talking Pixels AI answers, about {money(f.helper.spendTodayDollars)}.</p>
           <Bar label="Pixel Helper this month" spent={f.helper.spendMonthDollars} cap={f.helper.monthlyCapDollars} />
-          <Bar label="Master Pixel Helper this month (its own budget)" spent={f.master.spendMonthDollars} cap={f.master.monthlyCapDollars} />
+          <Bar label="Lumi this month (its own budget)" spent={f.master.spendMonthDollars} cap={f.master.monthlyCapDollars} />
         </Panel>
       </div>
       <LedgerPanel read={ledger} />
@@ -120,19 +120,19 @@ function Talk({ ledger, auto, lines }: { ledger: string; auto: boolean; lines: s
     // Pictures only: shows a summary and one question.
   }, [auto]);
   return (
-    <Panel title="Today, in plain words" note="These lines are the site's own numbers, and free. A written summary or an answer to your question uses Master Pixel Helper's own budget.">
+    <Panel title="Today, in plain words" note="These lines are the site's own numbers, and free. A written summary or an answer to your question uses Lumi's own budget.">
       <ul className="phd-facts">{lines.map((line) => <li key={line}>{line}</li>)}</ul>
       <div className="phd-talk" aria-live="polite">
         {said.map((s, i) => (
           <div key={i} className="phd-said" data-who={s.who}>
-            <small>{s.who === "you" ? "You" : "Master Pixel Helper"}</small>
+            <small>{s.who === "you" ? "You" : "Lumi"}</small>
             <p className="phd-answer">{s.text}</p>
             {s.spent !== undefined ? <small className="phd-fine">Talking Pixels AI · about ${s.spent.toFixed(4)}</small> : null}
           </div>
         ))}
       </div>
       {problem ? <p className="phd-problem" role="alert">{problem}</p> : null}
-      <Field label="Ask Master Pixel Helper">
+      <Field label="Ask Lumi">
         <textarea rows={2} maxLength={2000} value={question} placeholder="How many people signed up this week?" onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && question.trim() && !busy) { e.preventDefault(); void ask({ question: question.trim() }); } }} />
       </Field>
@@ -146,7 +146,7 @@ function Talk({ ledger, auto, lines }: { ledger: string; auto: boolean; lines: s
 
 function LedgerPanel({ read }: { read: LedgerRead | null }) {
   if (!read) return <Panel title="Studio Ledger"><p className="phd-fine">Reading…</p></Panel>;
-  if ("missing" in read) return <Panel title="Studio Ledger"><p className="phd-fine">The Studio Ledger isn't at {read.missing} on this PC, so Master Pixel Helper can't see what's open there.</p></Panel>;
+  if ("missing" in read) return <Panel title="Studio Ledger"><p className="phd-fine">The Studio Ledger isn't at {read.missing} on this PC, so Lumi can't see what's open there.</p></Panel>;
   const l: Ledger = read.ledger;
   return (
     <Panel title="Studio Ledger" note={`Read on this PC from ${l.folder}, ${when(l.readAt)}. Read only.`}>
@@ -180,7 +180,7 @@ function Inbox({ onChanged }: { onChanged: () => void }) {
     <>
       <div className="phd-notice tps-glass" role="note">
         <Crown aria-hidden="true" />
-        <p>Master Pixel Helper never answers or acts on its own. It waits for you on each issue, and your OK covers only that one issue, never the next one like it.</p>
+        <p>Lumi never answers or acts on its own. It waits for you on each issue, and your OK covers only that one issue, never the next one like it.</p>
       </div>
       <Tabs label="Which issues" current={status} onPick={setStatus} tabs={[{ id: "waiting", label: "Waiting on you" }, { id: "done", label: "Settled" }]} />
       {!list.data ? <Loading problem={list.problem} onRetry={list.reload} /> : list.data.issues.length === 0 ? (
@@ -237,7 +237,7 @@ function Issue({ issue, onDone }: { issue: MasterIssue; onDone: () => void }) {
       ) : (
         <div className="phd-form">
           {suggestion ? (
-            <p className="phd-fine">Master Pixel Helper suggests: <strong>{suggestedLabel ?? "a note"}</strong>{suggestedLabel && !ready.some((a) => a.id === suggestion.action) ? " (not available yet)" : ""}. Change anything before you approve.</p>
+            <p className="phd-fine">Lumi suggests: <strong>{suggestedLabel ?? "a note"}</strong>{suggestedLabel && !ready.some((a) => a.id === suggestion.action) ? " (not available yet)" : ""}. Change anything before you approve.</p>
           ) : (
             <div className="phd-row-end phd-row-start">
               <Button quiet disabled={busy} onClick={() => void suggest()}><PenLine aria-hidden="true" />{busy ? "Thinking…" : "Suggest what to do"}</Button>
@@ -268,7 +268,7 @@ function Issue({ issue, onDone }: { issue: MasterIssue; onDone: () => void }) {
 }
 
 const HISTORY_WORDS: Record<string, string> = {
-  found: "Found", suggested: "Suggestion written", edited: "You changed the words", approved: "You approved it", done: "Done by Master Pixel Helper for you",
+  found: "Found", suggested: "Suggestion written", edited: "You changed the words", approved: "You approved it", done: "Done by Lumi for you",
   failed: "It didn't work", dismissed: "You dismissed it",
 };
 
@@ -288,7 +288,7 @@ function Notes() {
   };
   return (
     <div className="phd-grid phd-grid-wide">
-      <Panel title="What it remembers" note="Your decisions and preferences, given to Master Pixel Helper with every answer. Read, change or remove any of them." end={
+      <Panel title="What it remembers" note="Your decisions and preferences, given to Lumi with every answer. Read, change or remove any of them." end={
         notes.data?.notes.length ? <Button quiet danger onClick={() => void change("DELETE", "master/notes")}><Trash2 aria-hidden="true" />Wipe all</Button> : null
       }>
         {!notes.data ? <Loading problem={notes.problem} onRetry={notes.reload} /> : (
@@ -326,7 +326,7 @@ function Budget({ settings, problem, onRetry }: { settings?: MasterSettings; pro
   if (!settings) return <Loading problem={problem} onRetry={onRetry} />;
   const cap = settings.settings.monthlyCapDollars;
   return (
-    <Panel title="Its own budget" note="Master Pixel Helper always uses Talking Pixels AI, paid from this monthly budget. It's kept apart from everyone else's Pixel Helper limits. When it's used up, it stops and says so.">
+    <Panel title="Its own budget" note="Lumi always uses Talking Pixels AI, paid from this monthly budget. It's kept apart from everyone else's Pixel Helper limits. When it's used up, it stops and says so.">
       <Bar label="This month" spent={settings.spentMonthDollars} cap={cap} />
       {!settings.ready ? <p className="phd-problem">The AI key isn't set on the server, so it can't answer yet.</p> : null}
       <p>To change the budget, open your own copy of Talking Pixels Studio, then Owner, then Tool spending. Only you have it there.</p>
